@@ -30,6 +30,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: sdhskih/my-calendar-app
+          token: ${{ secrets.CALENDAR_SOURCE_TOKEN }}
           ref: feature/iphone-pwa
           path: calendar
 
