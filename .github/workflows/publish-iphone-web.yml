@@ -41,6 +41,28 @@ jobs:
           flutter-version: '3.50.3'
           cache: true
 
+      - name: Restore Supabase web configuration
+        working-directory: calendar
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          url = os.environ.get('SUPABASE_URL', '')
+          key = os.environ.get('SUPABASE_PUBLISHABLE_KEY', '')
+          if not url or not key:
+              raise SystemExit('Missing SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY Actions secret')
+          def quote(value):
+              return "'" + value.replace("\\", "\\\\").replace("'", "\\'").replace("$", "\\$") + "'"
+          Path('lib/sync_config.dart').write_text(
+              'const supabaseUrl = ' + quote(url) + ';\\n'
+              'const supabasePublishableKey = ' + quote(key) + ';\\n'
+              'const bool syncConfigured = true;\\n'
+          )
+          PY
+
       - name: Build iPhone web app
         working-directory: calendar
         run: |
