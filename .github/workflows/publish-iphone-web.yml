@@ -59,7 +59,7 @@ jobs:
           Path('lib/sync_config.dart').write_text(
               'const supabaseUrl = ' + quote(url) + ';\n'
               'const supabasePublishableKey = ' + quote(key) + ';\n'
-              'const bool syncConfigured = true;\\n'
+              'const bool syncConfigured = true;\n'
           )
           PY
 
