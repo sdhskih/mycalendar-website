@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  repository_dispatch:
+    types: [iphone-pwa-source-updated]
 
 permissions:
   contents: read
