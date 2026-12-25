@@ -1,0 +1,66 @@
+name: Publish MyCalendar website and iPhone PWA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout public website
+        uses: actions/checkout@v4
+        with:
+          path: website
+
+      - name: Checkout iPhone Flutter app
+        uses: actions/checkout@v4
+        with:
+          repository: sdhskih/my-calendar-app
+          ref: feature/iphone-pwa
+          path: calendar
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.3'
+          cache: true
+
+      - name: Build iPhone web app
+        working-directory: calendar
+        run: |
+          flutter pub get
+          flutter build web --release --base-href /mycalendar-website/app/
+
+      - name: Assemble public site
+        run: |
+          mkdir -p public/app
+          cp website/index.html public/index.html
+          cp -R calendar/build/web/. public/app/
+          touch public/.nojekyll
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
